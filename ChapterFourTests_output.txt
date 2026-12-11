@@ -1,0 +1,30 @@
+PASS TC-01 | called P-005, R-009, R-010
+PASS TC-02 | called P-006, P-007
+PASS TC-03 | callNext on empty queue returned null; peekNext=null
+PASS TC-04 | called R-012, R-013, then null
+PASS TC-05 | order R-014, R-016, R-015; seq kept 22; queue no changed P-008 -> R-016
+PASS TC-06 | 1000 keys found, missing key -> null, size 1000
+PASS TC-07 | 10 keys with identical hashCode all retrievable; capacity 16
+PASS TC-08 | n=13: 16->32; n=25: 32->64; n=49: 64->128; n=97: 128->256; all 100 keys found after 4 rehashes
+PASS TC-09 | prefix 'cru': binary search 1 match(es), linear count 1, first index equal=true
+PASS TC-10 | 500 records, 10 distinct keys: sorted and equal keys keep original order
+PASS TC-11 | A resident with the same name and date of birth already exists (Resident ID 2026-000130).
+PASS TC-12 | blank last name -> 'Last name is required.'; '02/30/2026' and '13/01/2026' rejected; '03/25/1990' accepted; future date -> 'Date of birth cannot be in the future.'
+PASS TC-13 | age 59 -> isSenior=false, Senior declaration refused ('Senior Citizen priority needs an age of 60 or above.'); age 60 -> isSenior=true, lane Priority Lane
+PASS TC-14 | wrong DOB -> denied; right DOB -> granted; unknown ID -> null (same condition as IdentifyScreen)
+PASS TC-15 | 129 residents and 49 requests restored; lanes, seq numbers, histories equal; queue rebuilt with 2 waiting, first P-005
+PASS TC-16 | wrong password and unknown user -> null
+PASS EX-01 | Ready from Queued: 'Only a request that is being processed can be marked Ready.' | Release from Queued: 'Only a Ready request can be released.' | Ready unverified priority: 'Verify the priority with a valid ID first, or move the request to the Regular Lane.' | Reject Released: 'Only a queued or processing request can be rejected.' | history entries 4
+PASS EX-02 | blank purpose: 'Please state the purpose of the request.' | 201 chars: 'The purpose is limited to 200 characters.'
+PASS EX-03 | one request: peek, call, then empty
+SIM share=10% n=200 priority=16 regular=184 | avg position FIFO priority=120.8, PQ priority=8.5 | FIFO regular=98.7, PQ regular=108.5 | all priority before regular=true | in-lane arrival order kept=true
+SIM share=20% n=200 priority=28 regular=172 | avg position FIFO priority=113.5, PQ priority=14.5 | FIFO regular=98.4, PQ regular=114.5 | all priority before regular=true | in-lane arrival order kept=true
+SIM share=50% n=200 priority=92 regular=108 | avg position FIFO priority=108.7, PQ priority=46.5 | FIFO regular=93.5, PQ regular=146.5 | all priority before regular=true | in-lane arrival order kept=true
+HASH n=100000 size=100000 capacity=262144 load=0.381 rehashes=14
+BENCH java=21.0.12.1 os=Linux cpus=2
+BENCHROW Find resident by ID | Linear search (array) | O(n) | 0.002320 | 0.067949 | 0.943375
+BENCHROW Find resident by last name | Binary search (sorted array) | O(log n) | 0.000554 | 0.000998 | 0.001964
+BENCHROW Find resident by ID | Hash table | O(1) average | 0.000042 | 0.000107 | 0.000238
+BENCHROW Sort residents by last name | Merge sort | O(n log n) | 0.194409 | 5.087521 | 94.118347
+BENCHROW Add a request to the queue | Priority queue: insert (binary heap) | O(log n) | 0.000055 | 0.000056 | 0.000044
+BENCHROW Call the next request | Priority queue: extract-min (binary heap) | O(log n) | 0.000186 | 0.000248 | 0.000263
